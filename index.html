@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ค่าน้ำค่าไฟ</title>
+<meta name="claude:search" content="เครื่องคิดค่าน้ำค่าไฟรายเดือนสำหรับมือถือ ธีมสีชมพูน่ารัก กรอกเลขมิเตอร์น้ำและไฟเดือนนี้ แล้วแอพบอกว่าใช้ไปกี่หน่วยและต้องจ่ายกี่บาท บันทึกประวัติแต่ละเดือนและคัดลอกสรุปไปส่งในแชตได้ A cute pink water and electricity bill calculator from meter readings.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: อบอุ่น น่ารัก พูดเหมือนเพื่อนบอก ใช้คำง่ายๆ
+   IDEA: ใบเสร็จค่าห้องเล็กๆ สีชมพู ที่คิดเลขให้เอง
+   PICTURE: การ์ดยอดรวมตัวใหญ่ มีหยดน้ำกับสายฟ้าหน้ายิ้ม
+   COLOUR and TYPE: ชมพูบานเย็นเป็นหลัก ชมพูอ่อนรอง ฟ้าน้ำ/เหลืองไฟเป็นสีเน้น, Mali
+   LAYOUT: คอลัมน์เดียวบนมือถือ ยอดรวม > น้ำ > ไฟ > ปุ่มบันทึก > ประวัติ */
+:root{color-scheme:light;
+--bg:light-dark(#ffe4ef,#2a0f1d);--card:light-dark(#fff,#3d1729);--ink:light-dark(#4a1530,#ffe6f1);
+--soft:light-dark(#a35a7c,#e9a9c6);--pink:light-dark(#ff4f93,#ff6fa7);--pink2:light-dark(#ffc2da,#6b2848);
+--line:light-dark(#ffd1e3,#57203b);--water:light-dark(#3aa6e8,#6cc4ff);--fire:light-dark(#f5a300,#ffc845);
+--warn:light-dark(#d1243f,#ff8095);--field:light-dark(#fff6fa,#2f1120)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Mali,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip;
+background-image:radial-gradient(circle at 12px 12px,var(--pink2) 2.5px,transparent 3px);background-size:34px 34px}
+.wrap{max-width:520px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:32px;line-height:1.1;margin:4px 0 2px;text-wrap:balance}
+.sub{color:var(--soft);margin:0 0 16px;font-size:16px}
+.total{background:var(--pink);color:#fff;border-radius:28px;padding:20px 20px 22px;position:relative;overflow:hidden;
+box-shadow:0 10px 0 light-dark(#e23a7c,#b8336b),0 18px 30px light-dark(#ff4f9340,#0006);margin-bottom:28px}
+.total .lbl{font-size:17px;opacity:.95}
+.total .big{font-size:clamp(46px,14vw,64px);font-weight:700;line-height:1.05;white-space:nowrap}
+.total .big small{font-size:22px;margin-left:6px}
+.total .split{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:16px}
+.total .split span{background:#ffffff2e;border-radius:99px;padding:3px 12px;white-space:nowrap}
+.pals{position:absolute;right:-6px;top:10px;width:120px;height:110px;pointer-events:none}
+.card{background:var(--card);border-radius:24px;padding:18px;margin-bottom:16px;border:2px solid var(--line)}
+.head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.head svg{width:40px;height:40px;flex:none}
+.head h2{font-size:22px;margin:0;line-height:1.2}
+.head .rate{margin-left:auto;font-size:14px;color:var(--soft);white-space:nowrap}
+label{display:block;font-size:15px;color:var(--soft);margin:10px 0 4px}
+input{width:100%;font:inherit;font-size:24px;font-weight:600;color:var(--ink);background:var(--field);
+border:2px solid var(--line);border-radius:16px;padding:10px 14px;min-height:52px}
+input.prev{font-size:18px;font-weight:400;min-height:46px}
+input:focus{outline:3px solid var(--pink);outline-offset:1px;border-color:transparent}
+.res{margin-top:12px;background:var(--field);border-radius:16px;padding:10px 14px;font-size:16px}
+.res b{font-size:20px;white-space:nowrap}
+.res .warn{color:var(--warn)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;border:0;border-radius:99px;
+font:inherit;font-size:19px;font-weight:700;cursor:pointer;background:var(--pink);color:#fff;
+box-shadow:0 5px 0 light-dark(#e23a7c,#b8336b);margin-top:6px}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 light-dark(#e23a7c,#b8336b)}
+.btn.ghost{background:var(--card);color:var(--pink);border:2px solid var(--pink);box-shadow:none}
+.btn:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.btn[disabled]{opacity:.45;cursor:default}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:10px}
+h3{font-size:22px;margin:30px 0 10px}
+.hist{list-style:none;margin:0;padding:0}
+.hist li{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:12px 14px;margin-bottom:10px;display:flex;gap:10px;align-items:center}
+.hist .d{flex:1}
+.hist .d b{display:block;font-size:17px}
+.hist .d span{font-size:14px;color:var(--soft)}
+.hist .m{font-size:20px;font-weight:700;color:var(--pink);white-space:nowrap}
+.x{border:0;background:none;color:var(--soft);font-size:22px;width:44px;height:44px;border-radius:50%;cursor:pointer;flex:none}
+.x:focus-visible{outline:3px solid var(--pink)}
+.empty{color:var(--soft);text-align:center;padding:18px;border:2px dashed var(--line);border-radius:20px;font-size:16px}
+details{margin-top:26px;background:var(--card);border-radius:20px;padding:4px 16px;border:2px solid var(--line)}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--soft)}
+details[open]{padding-bottom:16px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,140%);background:var(--ink);color:var(--bg);
+padding:10px 12px 10px 18px;border-radius:99px;display:flex;gap:10px;align-items:center;transition:transform .25s;max-width:92vw;z-index:9}
+.toast.on{transform:translate(-50%,0)}
+.toast button{font:inherit;background:var(--pink);color:#fff;border:0;border-radius:99px;padding:6px 14px;min-height:40px;cursor:pointer}
+.bob{animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px)}}
+@media(prefers-reduced-motion:reduce){.bob{animation:none}.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>ค่าน้ำค่าไฟ เดือนนี้</h1>
+  <p class="sub">ใส่เลขบนมิเตอร์ แล้วดูยอดได้เลย</p>
+
+  <section class="total" aria-live="polite">
+    <svg class="pals" viewBox="0 0 120 110" aria-hidden="true">
+      <g class="bob"><path d="M40 14C30 30 18 44 18 58a22 22 0 0 0 44 0c0-14-12-28-22-44z" fill="#bfe6ff"/>
+      <circle cx="33" cy="58" r="2.6" fill="#4a1530"/><circle cx="47" cy="58" r="2.6" fill="#4a1530"/>
+      <path d="M35 65q5 4 10 0" stroke="#4a1530" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <circle cx="28" cy="64" r="3" fill="#ff9cc2"/><circle cx="52" cy="64" r="3" fill="#ff9cc2"/></g>
+      <g class="bob" style="animation-delay:-1.2s"><path d="M92 30 70 66h16l-6 30 26-40H90l8-26z" fill="#ffe06b" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+      <circle cx="85" cy="58" r="2.3" fill="#4a1530"/><circle cx="94" cy="58" r="2.3" fill="#4a1530"/>
+      <path d="M86 64q4 3 7 0" stroke="#4a1530" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+    </svg>
+    <div class="lbl">รวมต้องจ่าย</div>
+    <div class="big"><span id="tot">0</span><small>บาท</small></div>
+    <div class="split"><span id="sw">น้ำ 0 บาท</span><span id="se">ไฟ 0 บาท</span></div>
+  </section>
+
+  <section class="card">
+    <div class="head">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="var(--pink2)"/><path d="M20 7c-5 8-10 13-10 19a10 10 0 0 0 20 0c0-6-5-11-10-19z" fill="var(--water)"/><path d="M15 26a5 5 0 0 0 4 5" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>
+      <h2>ค่าน้ำ</h2><span class="rate" id="rw">หน่วยละ 20 บาท</span>
+    </div>
+    <label for="wp">เลขมิเตอร์ครั้งก่อน</label>
+    <input class="prev" id="wp" inputmode="decimal" autocomplete="off">
+    <label for="wn">เลขมิเตอร์ตอนนี้</label>
+    <input id="wn" inputmode="decimal" autocomplete="off" placeholder="ดูเลขที่มิเตอร์น้ำ">
+    <div class="res" id="resw"></div>
+  </section>
+
+  <section class="card">
+    <div class="head">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="var(--pink2)"/><path d="M23 6 11 22h8l-3 12 13-17h-8l2-11z" fill="var(--fire)" stroke-linejoin="round"/></svg>
+      <h2>ค่าไฟ</h2><span class="rate" id="re">หน่วยละ 9 บาท</span>
+    </div>
+    <label for="ep">เลขมิเตอร์ครั้งก่อน</label>
+    <input class="prev" id="ep" inputmode="decimal" autocomplete="off">
+    <label for="en">เลขมิเตอร์ตอนนี้</label>
+    <input id="en" inputmode="decimal" autocomplete="off" placeholder="ดูเลขที่มิเตอร์ไฟ">
+    <div class="res" id="rese"></div>
+  </section>
+
+  <button class="btn" id="save">บันทึกเดือนนี้</button>
+  <div class="row">
+    <button class="btn ghost" id="copy">คัดลอกไปส่ง</button>
+    <button class="btn ghost" id="clr">ล้างช่อง</button>
+  </div>
+
+  <h3>ประวัติที่บันทึกไว้</h3>
+  <ul class="hist" id="hist"></ul>
+
+  <details>
+    <summary>ตั้งค่าราคาต่อหน่วย</summary>
+    <label for="sw2">ค่าน้ำ หน่วยละ (บาท)</label>
+    <input class="prev" id="sw2" inputmode="decimal">
+    <label for="se2">ค่าไฟ หน่วยละ (บาท)</label>
+    <input class="prev" id="se2" inputmode="decimal">
+  </details>
+</div>
+<div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">ย้อนกลับ</button></div>
+
+<script>
+{
+const KEY='nam-fai-v1';
+const def={rw:20,re:9,wp:181,ep:6546,hist:[]};
+let st=Object.assign({},def);
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s)st=Object.assign({},def,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const $=id=>document.getElementById(id);
+const num=v=>{const n=parseFloat(String(v).replace(/,/g,''));return isFinite(n)?n:NaN};
+const fmt=n=>n.toLocaleString('th-TH',{maximumFractionDigits:2});
+const months=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const dstr=t=>{const d=new Date(t);return d.getDate()+' '+months[d.getMonth()]+' '+(d.getFullYear()+543)};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+
+$('wp').value=st.wp;$('ep').value=st.ep;$('sw2').value=st.rw;$('se2').value=st.re;
+try{const d=JSON.parse(sessionStorage.getItem(KEY+'-draft')||'{}');if(d.wn)$('wn').value=d.wn;if(d.en)$('en').value=d.en}catch(e){}
+
+function part(prev,now,rate,name){
+  const p=num(prev),n=num(now);
+  if($(name==='น้ำ'?'wn':'en').value.trim()==='')return {ok:false,cost:0,html:'ใส่เลขมิเตอร์ตอนนี้ก่อนนะ'};
+  if(isNaN(p)||isNaN(n))return {ok:false,cost:0,html:'<span class="warn">ใส่เป็นตัวเลขนะ</span>'};
+  if(n<p)return {ok:false,cost:0,html:'<span class="warn">เลขตอนนี้น้อยกว่าครั้งก่อน ลองดูมิเตอร์อีกทีนะ</span>'};
+  const u=Math.round((n-p)*100)/100,c=Math.round(u*rate*100)/100;
+  return {ok:true,u,cost:c,html:`ใช้ไป <b>${fmt(u)} หน่วย</b> × ${fmt(rate)} = <b>${fmt(c)} บาท</b>`};
+}
+let cur={};
+function calc(){
+  st.rw=num($('sw2').value)||0;st.re=num($('se2').value)||0;
+  $('rw').textContent='หน่วยละ '+fmt(st.rw)+' บาท';$('re').textContent='หน่วยละ '+fmt(st.re)+' บาท';
+  const w=part($('wp').value,$('wn').value,st.rw,'น้ำ'),e=part($('ep').value,$('en').value,st.re,'ไฟ');
+  $('resw').innerHTML=w.html;$('rese').innerHTML=e.html;
+  const t=w.cost+e.cost;
+  $('tot').textContent=fmt(t);$('sw').textContent='น้ำ '+fmt(w.cost)+' บาท';$('se').textContent='ไฟ '+fmt(e.cost)+' บาท';
+  $('save').disabled=!(w.ok&&e.ok);
+  cur={w,e,t};
+  const p1=num($('wp').value),p2=num($('ep').value);
+  if(!isNaN(p1))st.wp=p1;if(!isNaN(p2))st.ep=p2;
+  save();
+  try{sessionStorage.setItem(KEY+'-draft',JSON.stringify({wn:$('wn').value,en:$('en').value}))}catch(e){}
+}
+function render(){
+  $('hist').innerHTML=st.hist.length?st.hist.map((h,i)=>`<li><div class="d"><b>${esc(dstr(h.t))}</b>
+  <span>น้ำ ${esc(fmt(h.wu))} หน่วย (${esc(fmt(h.wc))}฿) · ไฟ ${esc(fmt(h.eu))} หน่วย (${esc(fmt(h.ec))}฿)</span></div>
+  <div class="m">${esc(fmt(h.wc+h.ec))}฿</div><button class="x" data-i="${i}" aria-label="ลบรายการนี้">×</button></li>`).join('')
+  :'<li class="empty">ยังไม่มีประวัติ กด “บันทึกเดือนนี้” แล้วจะเก็บไว้ตรงนี้</li>';
+}
+let undoFn=null,tm;
+function toast(msg,fn){$('tmsg').textContent=msg;undoFn=fn;$('undo').style.display=fn?'':'none';
+  $('toast').classList.add('on');clearTimeout(tm);tm=setTimeout(()=>$('toast').classList.remove('on'),5000)}
+$('undo').onclick=()=>{if(undoFn)undoFn();undoFn=null;$('toast').classList.remove('on')};
+
+['wp','wn','ep','en','sw2','se2'].forEach(id=>$(id).addEventListener('input',calc));
+
+$('save').onclick=()=>{
+  if(!cur.w.ok||!cur.e.ok)return;
+  const before=JSON.stringify(st),bw=$('wn').value,be=$('en').value;
+  st.hist.unshift({t:Date.now(),wp:st.wp,wn:num(bw),wu:cur.w.u,wc:cur.w.cost,ep:st.ep,en:num(be),eu:cur.e.u,ec:cur.e.cost,rw:st.rw,re:st.re});
+  st.wp=num(bw);st.ep=num(be);
+  $('wp').value=st.wp;$('ep').value=st.ep;$('wn').value='';$('en').value='';
+  calc();render();
+  toast('บันทึกแล้ว เดือนหน้าเริ่มจากเลขนี้',()=>{st=JSON.parse(before);$('wp').value=st.wp;$('ep').value=st.ep;$('wn').value=bw;$('en').value=be;calc();render()});
+};
+$('hist').onclick=ev=>{
+  const b=ev.target.closest('.x');if(!b)return;
+  const i=+b.dataset.i,item=st.hist[i];
+  st.hist.splice(i,1);save();render();
+  toast('ลบแล้ว',()=>{st.hist.splice(i,0,item);save();render()});
+};
+$('clr').onclick=()=>{const a=$('wn').value,b=$('en').value;$('wn').value='';$('en').value='';calc();
+  toast('ล้างช่องแล้ว',()=>{$('wn').value=a;$('en').value=b;calc()})};
+$('copy').onclick=async()=>{
+  const {w,e,t}=cur;
+  const txt=`ค่าน้ำค่าไฟ ${dstr(Date.now())}\n`+
+    `น้ำ: ${$('wp').value} → ${$('wn').value||'-'} = ${w.ok?fmt(w.u):0} หน่วย × ${fmt(st.rw)} = ${fmt(w.cost)} บาท\n`+
+    `ไฟ: ${$('ep').value} → ${$('en').value||'-'} = ${e.ok?fmt(e.u):0} หน่วย × ${fmt(st.re)} = ${fmt(e.cost)} บาท\n`+
+    `รวม ${fmt(t)} บาท`;
+  try{await navigator.clipboard.writeText(txt);toast('คัดลอกแล้ว ไปวางในแชตได้เลย')}
+  catch(err){toast('คัดลอกไม่ได้ ลองแคปหน้าจอแทนนะ')}
+};
+calc();render();
+}
+</script>
+</body>
+</html>
