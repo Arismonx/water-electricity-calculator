@@ -13,11 +13,11 @@
    PICTURE: การ์ดยอดรวมตัวใหญ่ มีหยดน้ำกับสายฟ้าหน้ายิ้ม
    COLOUR and TYPE: ชมพูบานเย็นเป็นหลัก ชมพูอ่อนรอง ฟ้าน้ำ/เหลืองไฟเป็นสีเน้น, Mali
    LAYOUT: คอลัมน์เดียวบนมือถือ ยอดรวม > น้ำ > ไฟ > ปุ่มบันทึก > ประวัติ */
-:root{color-scheme:light;
+:root{color-scheme:light dark;
 --bg:light-dark(#ffe4ef,#2a0f1d);--card:light-dark(#fff,#3d1729);--ink:light-dark(#4a1530,#ffe6f1);
 --soft:light-dark(#a35a7c,#e9a9c6);--pink:light-dark(#ff4f93,#ff6fa7);--pink2:light-dark(#ffc2da,#6b2848);
 --line:light-dark(#ffd1e3,#57203b);--water:light-dark(#3aa6e8,#6cc4ff);--fire:light-dark(#f5a300,#ffc845);
---warn:light-dark(#d1243f,#ff8095);--field:light-dark(#fff6fa,#2f1120)}
+--warn:light-dark(#d1243f,#ff8095);--deep:#d6336c;--field:light-dark(#fff6fa,#2f1120)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Mali,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip;
@@ -25,8 +25,8 @@ background-image:radial-gradient(circle at 12px 12px,var(--pink2) 2.5px,transpar
 .wrap{max-width:520px;margin:0 auto;padding:20px 16px 48px}
 h1{font-size:32px;line-height:1.1;margin:4px 0 2px;text-wrap:balance}
 .sub{color:var(--soft);margin:0 0 16px;font-size:16px}
-.total{background:var(--pink);color:#fff;border-radius:28px;padding:20px 20px 22px;position:relative;overflow:hidden;
-box-shadow:0 10px 0 light-dark(#e23a7c,#b8336b),0 18px 30px light-dark(#ff4f9340,#0006);margin-bottom:28px}
+.total{background:var(--deep);color:#fff;border-radius:28px;padding:20px 20px 22px;position:relative;overflow:hidden;
+box-shadow:0 10px 0 light-dark(#a8204f,#8f1d45),0 18px 30px light-dark(#ff4f9340,#0006);margin-bottom:28px}
 .total .lbl{font-size:17px;opacity:.95}
 .total .big{font-size:clamp(46px,14vw,64px);font-weight:700;line-height:1.05;white-space:nowrap}
 .total .big small{font-size:22px;margin-left:6px}
@@ -46,6 +46,8 @@ input:focus{outline:3px solid var(--pink);outline-offset:1px;border-color:transp
 .res{margin-top:12px;background:var(--field);border-radius:16px;padding:10px 14px;font-size:16px}
 .res b{font-size:20px;white-space:nowrap}
 .res .warn{color:var(--warn)}
+.roll{display:flex;align-items:center;gap:8px;margin:8px 0 0;color:var(--ink);font-size:15px;cursor:pointer}
+.roll input{width:22px;height:22px;min-height:0;padding:0;accent-color:var(--pink)}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;border:0;border-radius:99px;
 font:inherit;font-size:19px;font-weight:700;cursor:pointer;background:var(--pink);color:#fff;
 box-shadow:0 5px 0 light-dark(#e23a7c,#b8336b);margin-top:6px}
@@ -68,8 +70,8 @@ details{margin-top:26px;background:var(--card);border-radius:20px;padding:4px 16
 summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--soft)}
 details[open]{padding-bottom:16px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,140%);background:var(--ink);color:var(--bg);
-padding:10px 12px 10px 18px;border-radius:99px;display:flex;gap:10px;align-items:center;transition:transform .25s;max-width:92vw;z-index:9}
-.toast.on{transform:translate(-50%,0)}
+padding:10px 12px 10px 18px;border-radius:99px;display:flex;gap:10px;align-items:center;transition:transform .25s,visibility .25s;max-width:92vw;z-index:9;visibility:hidden}
+.toast.on{transform:translate(-50%,0);visibility:visible}
 .toast button{font:inherit;background:var(--pink);color:#fff;border:0;border-radius:99px;padding:6px 14px;min-height:40px;cursor:pointer}
 .bob{animation:bob 2.4s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-5px)}}
@@ -102,7 +104,7 @@ padding:10px 12px 10px 18px;border-radius:99px;display:flex;gap:10px;align-items
       <h2>ค่าน้ำ</h2><span class="rate" id="rw">หน่วยละ 20 บาท</span>
     </div>
     <label for="wp">เลขมิเตอร์ครั้งก่อน</label>
-    <input class="prev" id="wp" inputmode="decimal" autocomplete="off">
+    <input class="prev" id="wp" inputmode="decimal" autocomplete="off" placeholder="เลขที่จดไว้ครั้งก่อน">
     <label for="wn">เลขมิเตอร์ตอนนี้</label>
     <input id="wn" inputmode="decimal" autocomplete="off" placeholder="ดูเลขที่มิเตอร์น้ำ">
     <div class="res" id="resw"></div>
@@ -114,7 +116,7 @@ padding:10px 12px 10px 18px;border-radius:99px;display:flex;gap:10px;align-items
       <h2>ค่าไฟ</h2><span class="rate" id="re">หน่วยละ 9 บาท</span>
     </div>
     <label for="ep">เลขมิเตอร์ครั้งก่อน</label>
-    <input class="prev" id="ep" inputmode="decimal" autocomplete="off">
+    <input class="prev" id="ep" inputmode="decimal" autocomplete="off" placeholder="เลขที่จดไว้ครั้งก่อน">
     <label for="en">เลขมิเตอร์ตอนนี้</label>
     <input id="en" inputmode="decimal" autocomplete="off" placeholder="ดูเลขที่มิเตอร์ไฟ">
     <div class="res" id="rese"></div>
@@ -142,12 +144,12 @@ padding:10px 12px 10px 18px;border-radius:99px;display:flex;gap:10px;align-items
 <script>
 {
 const KEY='nam-fai-v1';
-const def={rw:20,re:9,wp:181,ep:6546,hist:[]};
+const def={rw:20,re:9,wp:'',ep:'',hist:[]};
 let st=Object.assign({},def);
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)st=Object.assign({},def,s)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const $=id=>document.getElementById(id);
-const num=v=>{const n=parseFloat(String(v).replace(/,/g,''));return isFinite(n)?n:NaN};
+const num=v=>{const s=String(v).replace(/,/g,'').trim();return /^(\d+\.?\d*|\.\d+)$/.test(s)?Number(s):NaN};
 const fmt=n=>n.toLocaleString('th-TH',{maximumFractionDigits:2});
 const months=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 const dstr=t=>{const d=new Date(t);return d.getDate()+' '+months[d.getMonth()]+' '+(d.getFullYear()+543)};
@@ -156,19 +158,29 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 $('wp').value=st.wp;$('ep').value=st.ep;$('sw2').value=st.rw;$('se2').value=st.re;
 try{const d=JSON.parse(sessionStorage.getItem(KEY+'-draft')||'{}');if(d.wn)$('wn').value=d.wn;if(d.en)$('en').value=d.en}catch(e){}
 
-function part(prev,now,rate,name){
-  const p=num(prev),n=num(now);
-  if($(name==='น้ำ'?'wn':'en').value.trim()==='')return {ok:false,cost:0,html:'ใส่เลขมิเตอร์ตอนนี้ก่อนนะ'};
+const roll={w:false,e:false};
+function part(prevId,nowId,rate,k){
+  const pv=$(prevId).value.trim(),nv=$(nowId).value.trim();
+  if(nv==='')return {ok:false,cost:0,html:'ใส่เลขมิเตอร์ตอนนี้ก่อนนะ'};
+  if(pv==='')return {ok:false,cost:0,html:'ใส่เลขมิเตอร์ครั้งก่อนด้วยนะ'};
+  const p=num(pv),n=num(nv);
   if(isNaN(p)||isNaN(n))return {ok:false,cost:0,html:'<span class="warn">ใส่เป็นตัวเลขนะ</span>'};
-  if(n<p)return {ok:false,cost:0,html:'<span class="warn">เลขตอนนี้น้อยกว่าครั้งก่อน ลองดูมิเตอร์อีกทีนะ</span>'};
-  const u=Math.round((n-p)*100)/100,c=Math.round(u*rate*100)/100;
-  return {ok:true,u,cost:c,html:`ใช้ไป <b>${fmt(u)} หน่วย</b> × ${fmt(rate)} = <b>${fmt(c)} บาท</b>`};
+  let u,note='';
+  if(n<p){
+    const wrap=10**String(Math.floor(p)).length;
+    const box=`<label class="roll"><input type="checkbox" data-roll="${k}"${roll[k]?' checked':''}> มิเตอร์หมุนครบรอบ เริ่มนับใหม่จาก 0</label>`;
+    if(!roll[k])return {ok:false,cost:0,html:'<span class="warn">เลขตอนนี้น้อยกว่าครั้งก่อน ลองดูมิเตอร์อีกทีนะ</span>'+box};
+    u=wrap-p+n;note=box;
+  }else{roll[k]=false;u=n-p}
+  u=Math.round(u*100)/100;const c=Math.round(u*rate*100)/100;
+  return {ok:true,u,cost:c,html:`ใช้ไป <b>${fmt(u)} หน่วย</b> × ${fmt(rate)} = <b>${fmt(c)} บาท</b>`+note};
 }
 let cur={};
 function calc(){
-  st.rw=num($('sw2').value)||0;st.re=num($('se2').value)||0;
+  const r1=num($('sw2').value),r2=num($('se2').value);
+  if(!isNaN(r1))st.rw=r1;if(!isNaN(r2))st.re=r2;
   $('rw').textContent='หน่วยละ '+fmt(st.rw)+' บาท';$('re').textContent='หน่วยละ '+fmt(st.re)+' บาท';
-  const w=part($('wp').value,$('wn').value,st.rw,'น้ำ'),e=part($('ep').value,$('en').value,st.re,'ไฟ');
+  const w=part('wp','wn',st.rw,'w'),e=part('ep','en',st.re,'e');
   $('resw').innerHTML=w.html;$('rese').innerHTML=e.html;
   const t=w.cost+e.cost;
   $('tot').textContent=fmt(t);$('sw').textContent='น้ำ '+fmt(w.cost)+' บาท';$('se').textContent='ไฟ '+fmt(e.cost)+' บาท';
@@ -176,6 +188,7 @@ function calc(){
   cur={w,e,t};
   const p1=num($('wp').value),p2=num($('ep').value);
   if(!isNaN(p1))st.wp=p1;if(!isNaN(p2))st.ep=p2;
+  if($('wp').value.trim()==='')st.wp='';if($('ep').value.trim()==='')st.ep='';
   save();
   try{sessionStorage.setItem(KEY+'-draft',JSON.stringify({wn:$('wn').value,en:$('en').value}))}catch(e){}
 }
@@ -185,18 +198,23 @@ function render(){
   <div class="m">${esc(fmt(h.wc+h.ec))}฿</div><button class="x" data-i="${i}" aria-label="ลบรายการนี้">×</button></li>`).join('')
   :'<li class="empty">ยังไม่มีประวัติ กด “บันทึกเดือนนี้” แล้วจะเก็บไว้ตรงนี้</li>';
 }
-let undoFn=null,tm;
-function toast(msg,fn){$('tmsg').textContent=msg;undoFn=fn;$('undo').style.display=fn?'':'none';
-  $('toast').classList.add('on');clearTimeout(tm);tm=setTimeout(()=>$('toast').classList.remove('on'),5000)}
-$('undo').onclick=()=>{if(undoFn)undoFn();undoFn=null;$('toast').classList.remove('on')};
+let undoFn=null,tm,tkind=null,delStack=[];
+function hideToast(){$('toast').classList.remove('on');undoFn=null;tkind=null;delStack=[]}
+function toast(msg,fn,kind){if(kind!=='del')delStack=[];tkind=kind||null;
+  $('tmsg').textContent=msg;undoFn=fn;$('undo').style.display=fn?'':'none';
+  $('toast').classList.add('on');clearTimeout(tm);tm=setTimeout(hideToast,5000)}
+$('undo').onclick=()=>{const f=undoFn;hideToast();if(f)f()};
 
 ['wp','wn','ep','en','sw2','se2'].forEach(id=>$(id).addEventListener('input',calc));
+$('sw2').addEventListener('change',()=>{$('sw2').value=st.rw});
+$('se2').addEventListener('change',()=>{$('se2').value=st.re});
+document.addEventListener('change',ev=>{const k=ev.target.dataset&&ev.target.dataset.roll;if(k){roll[k]=ev.target.checked;calc()}});
 
 $('save').onclick=()=>{
   if(!cur.w.ok||!cur.e.ok)return;
   const before=JSON.stringify(st),bw=$('wn').value,be=$('en').value;
   st.hist.unshift({t:Date.now(),wp:st.wp,wn:num(bw),wu:cur.w.u,wc:cur.w.cost,ep:st.ep,en:num(be),eu:cur.e.u,ec:cur.e.cost,rw:st.rw,re:st.re});
-  st.wp=num(bw);st.ep=num(be);
+  st.wp=num(bw);st.ep=num(be);roll.w=roll.e=false;
   $('wp').value=st.wp;$('ep').value=st.ep;$('wn').value='';$('en').value='';
   calc();render();
   toast('บันทึกแล้ว เดือนหน้าเริ่มจากเลขนี้',()=>{st=JSON.parse(before);$('wp').value=st.wp;$('ep').value=st.ep;$('wn').value=bw;$('en').value=be;calc();render()});
@@ -205,7 +223,11 @@ $('hist').onclick=ev=>{
   const b=ev.target.closest('.x');if(!b)return;
   const i=+b.dataset.i,item=st.hist[i];
   st.hist.splice(i,1);save();render();
-  toast('ลบแล้ว',()=>{st.hist.splice(i,0,item);save();render()});
+  if(tkind!=='del')delStack=[];
+  delStack.push({i,item});
+  const stack=delStack;
+  toast(stack.length>1?`ลบแล้ว ${stack.length} รายการ`:'ลบแล้ว',()=>{
+    for(const d of stack.slice().reverse())st.hist.splice(d.i,0,d.item);save();render()},'del');
 };
 $('clr').onclick=()=>{const a=$('wn').value,b=$('en').value;$('wn').value='';$('en').value='';calc();
   toast('ล้างช่องแล้ว',()=>{$('wn').value=a;$('en').value=b;calc()})};
